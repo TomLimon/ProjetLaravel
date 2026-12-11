@@ -1,0 +1,1 @@
+il faut créer les tables par des migrations uniquement
