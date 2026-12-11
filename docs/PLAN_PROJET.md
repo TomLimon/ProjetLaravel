@@ -8,16 +8,16 @@ Sources : cahier des charges `Projet_Laravel_PAILLARD_LABBE_LIMON.pdf` et dossie
 
 ## 1. Ce que le sujet impose, et où on en est
 
-| Exigence (sujet + cahier des charges) | Comment JamHub la remplit | État au 11/12 |
-|---|---|---|
-| Inscription + connexion | Auth manuelle (`Auth::attempt`, vue en cours) | à faire |
-| Fonctions cachées si non connecté | middleware `auth` + `@auth`/`@can` dans les vues | à faire |
-| CRUD d'au moins une entité | CRUD complet Jam **et** Submission | à faire |
-| Tables créées **uniquement par migrations** (`Context.txt`) | 3 migrations (jams, submissions, votes) + users existant | à faire |
-| Au moins 3 modèles | 4 modèles : User, Jam, Submission, Vote | User seul |
-| MySQL | `.env` passe de `sqlite` à `mysql` | sqlite actuellement |
-| Notions vues en cours uniquement | voir §2 | — |
-| Page d'accueil | `Welcome.vue` (Tom) — à porter en Blade | fait en Vue |
+| Exigence (sujet + cahier des charges)                       | Comment JamHub la remplit                                | État au 11/12       |
+| ----------------------------------------------------------- | -------------------------------------------------------- | ------------------- |
+| Inscription + connexion                                     | Auth manuelle (`Auth::attempt`, vue en cours)            | à faire             |
+| Fonctions cachées si non connecté                           | middleware `auth` + `@auth`/`@can` dans les vues         | à faire             |
+| CRUD d'au moins une entité                                  | CRUD complet Jam **et** Submission                       | à faire             |
+| Tables créées **uniquement par migrations** (`Context.txt`) | 3 migrations (jams, submissions, votes) + users existant | à faire             |
+| Au moins 3 modèles                                          | 4 modèles : User, Jam, Submission, Vote                  | User seul           |
+| MySQL                                                       | `.env` passe de `sqlite` à `mysql`                       | sqlite actuellement |
+| Notions vues en cours uniquement                            | voir §2                                                  | —                   |
+| Page d'accueil                                              | `Welcome.vue` (Tom) — à porter en Blade                  | fait en Vue         |
 
 ## 2. Choix techniques (pour rester dans « les notions vues en cours »)
 
@@ -35,13 +35,13 @@ Le dépôt est le **starter kit Laravel 13 « blank Vue »** : Inertia + Vue, **
 
 ### Notions hors cours qu'on utilise quand même, et la justification à donner à l'oral
 
-| Notion | Pourquoi |
-|---|---|
-| `->middleware('auth')` et la route nommée `->name('login')` | exigé par notre cahier des charges ; le middleware `auth` redirige vers la route nommée `login` |
-| Index unique composite `$table->unique(['user_id', 'submission_id'])` | exigé par le cahier des charges (un vote par membre et par jeu) |
-| `casts()` `datetime` sur `start_date` / `end_date` | pour comparer les dates à `now()` et calculer le statut d'une jam |
-| `->avg('score')` sur la collection des votes | note moyenne demandée par le cahier des charges |
-| Règles `after:start_date`, `url`, `integer`, `between:1,5` | simples règles de `validate()` de la même famille que celles vues |
+| Notion                                                                | Pourquoi                                                                                        |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `->middleware('auth')` et la route nommée `->name('login')`           | exigé par notre cahier des charges ; le middleware `auth` redirige vers la route nommée `login` |
+| Index unique composite `$table->unique(['user_id', 'submission_id'])` | exigé par le cahier des charges (un vote par membre et par jeu)                                 |
+| `casts()` `datetime` sur `start_date` / `end_date`                    | pour comparer les dates à `now()` et calculer le statut d'une jam                               |
+| `->avg('score')` sur la collection des votes                          | note moyenne demandée par le cahier des charges                                                 |
+| Règles `after:start_date`, `url`, `integer`, `between:1,5`            | simples règles de `validate()` de la même famille que celles vues                               |
 
 À éviter : FormRequest, Policies, `Route::resource`, Livewire, nouvelles pages Inertia/Vue, `@extends/@section`.
 
@@ -50,41 +50,46 @@ Le dépôt est le **starter kit Laravel 13 « blank Vue »** : Inertia + Vue, **
 > Ordre des fichiers de migration : `users` (existe) → `jams` → `submissions` → `votes`. Les clés étrangères utilisent la syntaxe du cours : `foreignIdFor(User::class)->constrained()->cascadeOnDelete()`.
 
 **jams**
-| colonne | type | contrainte |
-|---|---|---|
-| id | `id()` | |
-| title | `string(100)` | |
-| theme | `string(100)` | thème imposé |
-| description | `text` | |
-| rules | `text`, nullable | règles affichées sur la page de la jam (le cahier parle de « règles ») |
-| start_date | `dateTime` | |
-| end_date | `dateTime` | > start_date (validation) |
-| user_id | FK users | organisateur, cascade |
-| timestamps | | |
+
+| colonne     | type             | contrainte                                                             |
+| ----------- | ---------------- | ---------------------------------------------------------------------- |
+| id          | `id()`           |                                                                        |
+| title       | `string(100)`    |                                                                        |
+| theme       | `string(100)`    | thème imposé                                                           |
+| description | `text`           |                                                                        |
+| rules       | `text`, nullable | règles affichées sur la page de la jam (le cahier parle de « règles ») |
+| start_date  | `dateTime`       |                                                                        |
+| end_date    | `dateTime`       | > start_date (validation)                                              |
+| user_id     | FK users         | organisateur, cascade                                                  |
+| timestamps  |                  |                                                                        |
 
 **submissions**
-| colonne | type | contrainte |
-|---|---|---|
-| id, title `string(100)`, description `text`, game_url `string` | | `game_url` validé `url` |
-| jam_id | FK jams | cascade |
-| user_id | FK users | auteur, cascade |
-| timestamps | | `unique(['jam_id', 'user_id'])` : une soumission par membre et par jam |
+
+| colonne                                                        | type     | contrainte                                                             |
+| -------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
+| id, title `string(100)`, description `text`, game_url `string` |          | `game_url` validé `url`                                                |
+| jam_id                                                         | FK jams  | cascade                                                                |
+| user_id                                                        | FK users | auteur, cascade                                                        |
+| timestamps                                                     |          | `unique(['jam_id', 'user_id'])` : une soumission par membre et par jam |
 
 **votes**
-| colonne | type | contrainte |
-|---|---|---|
-| id, score `unsignedTinyInteger`, comment `text` nullable | | score 1 à 5 (validation) |
-| submission_id | FK submissions | cascade |
-| user_id | FK users | votant, cascade |
-| timestamps | | `unique(['user_id', 'submission_id'])` (cahier des charges) |
+
+| colonne                                                  | type           | contrainte                                                  |
+| -------------------------------------------------------- | -------------- | ----------------------------------------------------------- |
+| id, score `unsignedTinyInteger`, comment `text` nullable |                | score 1 à 5 (validation)                                    |
+| submission_id                                            | FK submissions | cascade                                                     |
+| user_id                                                  | FK users       | votant, cascade                                             |
+| timestamps                                               |                | `unique(['user_id', 'submission_id'])` (cahier des charges) |
 
 **Relations Eloquent**
+
 - `User` : `hasMany(Jam)`, `hasMany(Submission)`, `hasMany(Vote)`
 - `Jam` : `belongsTo(User)` (organisateur), `hasMany(Submission)`
 - `Submission` : `belongsTo(Jam)`, `belongsTo(User)`, `hasMany(Vote)`
 - `Vote` : `belongsTo(Submission)`, `belongsTo(User)`
 
 **Méthodes métier sur `Jam`** (utilisées partout, à écrire en premier) :
+
 - `status()` → `'a_venir'` si `start_date > now()`, `'terminee'` si `end_date < now()`, sinon `'en_cours'`
 - `isOpen()` → `status() === 'en_cours'`
 
@@ -93,7 +98,7 @@ Le dépôt est le **starter kit Laravel 13 « blank Vue »** : Inertia + Vue, **
 Le cahier des charges laisse quelques cas ouverts ; voici ce qu'on retient (à valider à trois) :
 
 1. **Statut d'une jam** calculé à partir des dates, jamais stocké.
-2. **Soumettre** : seulement si la jam est *en cours*, une seule soumission par membre et par jam. L'organisateur a le droit de participer à sa propre jam.
+2. **Soumettre** : seulement si la jam est _en cours_, une seule soumission par membre et par jam. L'organisateur a le droit de participer à sa propre jam.
 3. **Modifier une soumission** : seulement l'auteur, et seulement tant que `end_date` n'est pas passée.
 4. **Supprimer une soumission** : l'auteur, à tout moment. Les votes partent avec (cascade).
 5. **Modifier / supprimer une jam** : seulement l'organisateur. Supprimer une jam supprime ses soumissions et leurs votes (cascade) ; le formulaire affiche un avertissement.
@@ -102,40 +107,40 @@ Le cahier des charges laisse quelques cas ouverts ; voici ce qu'on retient (à v
 
 ### Gates (dans `AppServiceProvider::boot()`)
 
-| Gate | Règle |
-|---|---|
-| `update-jam` | `$user->id === $jam->user_id` (sert aussi pour supprimer) |
+| Gate                | Règle                                                               |
+| ------------------- | ------------------------------------------------------------------- |
+| `update-jam`        | `$user->id === $jam->user_id` (sert aussi pour supprimer)           |
 | `create-submission` | `$jam->isOpen()` et l'utilisateur n'a pas déjà soumis sur cette jam |
-| `update-submission` | auteur **et** `$submission->jam->end_date` pas dépassée |
-| `delete-submission` | auteur |
-| `vote-submission` | `$user->id !== $submission->user_id` |
+| `update-submission` | auteur **et** `$submission->jam->end_date` pas dépassée             |
+| `delete-submission` | auteur                                                              |
+| `vote-submission`   | `$user->id !== $submission->user_id`                                |
 
 ## 5. Pages et routes
 
-| Méthode | URL | Contrôleur@méthode | Accès | Vue |
-|---|---|---|---|---|
-| GET | `/` | `HomeController@index` | public | `home` (portage de Welcome.vue, avec les jams en cours) |
-| GET | `/register` | `AuthController@showRegister` | invité | `auth/register` |
-| POST | `/register` | `AuthController@register` | invité | |
-| GET | `/login` (`->name('login')`) | `AuthController@showLogin` | invité | `auth/login` |
-| POST | `/login` | `AuthController@login` | invité | |
-| POST | `/logout` | `AuthController@logout` | auth | |
-| GET | `/mon-espace` | `DashboardController@index` | auth | `dashboard` (mes jams, mes soumissions, mes votes) |
-| GET | `/jams` | `JamController@index` | public | `jams/index` (3 sections : en cours / à venir / terminées) |
-| GET | `/jams/create` | `JamController@create` | auth | `jams/create` |
-| POST | `/jams` | `JamController@store` | auth | |
-| GET | `/jams/{jam}` | `JamController@show` | public | `jams/show` (infos, règles, dates, jeux soumis + moyennes, bouton « Soumettre mon jeu » si ouverte) |
-| GET | `/jams/{jam}/edit` | `JamController@edit` | auth + `update-jam` | `jams/edit` |
-| PATCH | `/jams/{jam}` | `JamController@update` | auth + `update-jam` | |
-| DELETE | `/jams/{jam}` | `JamController@destroy` | auth + `update-jam` | |
-| GET | `/jams/{jam}/submissions/create` | `SubmissionController@create` | auth + `create-submission` | `submissions/create` |
-| POST | `/jams/{jam}/submissions` | `SubmissionController@store` | auth + `create-submission` | |
-| GET | `/submissions/{submission}` | `SubmissionController@show` | public | `submissions/show` (description, lien externe, moyenne, avis, formulaire de vote) |
-| GET | `/submissions/{submission}/edit` | `SubmissionController@edit` | auth + `update-submission` | `submissions/edit` |
-| PATCH | `/submissions/{submission}` | `SubmissionController@update` | auth + `update-submission` | |
-| DELETE | `/submissions/{submission}` | `SubmissionController@destroy` | auth + `delete-submission` | |
-| POST | `/submissions/{submission}/votes` | `VoteController@store` (crée ou met à jour) | auth + `vote-submission` | |
-| DELETE | `/votes/{vote}` | `VoteController@destroy` | auth, auteur du vote | (bonus) |
+| Méthode | URL                               | Contrôleur@méthode                          | Accès                      | Vue                                                                                                 |
+| ------- | --------------------------------- | ------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
+| GET     | `/`                               | `HomeController@index`                      | public                     | `home` (portage de Welcome.vue, avec les jams en cours)                                             |
+| GET     | `/register`                       | `AuthController@showRegister`               | invité                     | `auth/register`                                                                                     |
+| POST    | `/register`                       | `AuthController@register`                   | invité                     |                                                                                                     |
+| GET     | `/login` (`->name('login')`)      | `AuthController@showLogin`                  | invité                     | `auth/login`                                                                                        |
+| POST    | `/login`                          | `AuthController@login`                      | invité                     |                                                                                                     |
+| POST    | `/logout`                         | `AuthController@logout`                     | auth                       |                                                                                                     |
+| GET     | `/mon-espace`                     | `DashboardController@index`                 | auth                       | `dashboard` (mes jams, mes soumissions, mes votes)                                                  |
+| GET     | `/jams`                           | `JamController@index`                       | public                     | `jams/index` (3 sections : en cours / à venir / terminées)                                          |
+| GET     | `/jams/create`                    | `JamController@create`                      | auth                       | `jams/create`                                                                                       |
+| POST    | `/jams`                           | `JamController@store`                       | auth                       |                                                                                                     |
+| GET     | `/jams/{jam}`                     | `JamController@show`                        | public                     | `jams/show` (infos, règles, dates, jeux soumis + moyennes, bouton « Soumettre mon jeu » si ouverte) |
+| GET     | `/jams/{jam}/edit`                | `JamController@edit`                        | auth + `update-jam`        | `jams/edit`                                                                                         |
+| PATCH   | `/jams/{jam}`                     | `JamController@update`                      | auth + `update-jam`        |                                                                                                     |
+| DELETE  | `/jams/{jam}`                     | `JamController@destroy`                     | auth + `update-jam`        |                                                                                                     |
+| GET     | `/jams/{jam}/submissions/create`  | `SubmissionController@create`               | auth + `create-submission` | `submissions/create`                                                                                |
+| POST    | `/jams/{jam}/submissions`         | `SubmissionController@store`                | auth + `create-submission` |                                                                                                     |
+| GET     | `/submissions/{submission}`       | `SubmissionController@show`                 | public                     | `submissions/show` (description, lien externe, moyenne, avis, formulaire de vote)                   |
+| GET     | `/submissions/{submission}/edit`  | `SubmissionController@edit`                 | auth + `update-submission` | `submissions/edit`                                                                                  |
+| PATCH   | `/submissions/{submission}`       | `SubmissionController@update`               | auth + `update-submission` |                                                                                                     |
+| DELETE  | `/submissions/{submission}`       | `SubmissionController@destroy`              | auth + `delete-submission` |                                                                                                     |
+| POST    | `/submissions/{submission}/votes` | `VoteController@store` (crée ou met à jour) | auth + `vote-submission`   |                                                                                                     |
+| DELETE  | `/votes/{vote}`                   | `VoteController@destroy`                    | auth, auteur du vote       | (bonus)                                                                                             |
 
 Dans `routes/web.php`, chacun écrit **dans son propre bloc commenté** (`// === Auth ===`, `// === Jams ===`, `// === Soumissions & votes ===`) pour limiter les conflits Git.
 
@@ -215,12 +220,12 @@ Découpage **vertical** : chacun possède une partie de bout en bout (migration 
 
 ## 9. Calendrier
 
-| Période | Objectif |
-|---|---|
-| 11 → 13 déc. | Étape 0 terminée et poussée sur `main` |
-| 14 → 20 déc. | Chaque lot : contrôleur + vues + validation fonctionnels |
-| 21 déc. → 1er janv. | Gates, seeders, finitions, fusion des 3 branches, tests manuels croisés (chacun teste le lot d'un autre avec la check-list ci-dessous) |
-| Semaine de la présentation | `migrate:fresh --seed` sur la machine de démo, deux répétitions chronométrées |
+| Période                    | Objectif                                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 11 → 13 déc.               | Étape 0 terminée et poussée sur `main`                                                                                                 |
+| 14 → 20 déc.               | Chaque lot : contrôleur + vues + validation fonctionnels                                                                               |
+| 21 déc. → 1er janv.        | Gates, seeders, finitions, fusion des 3 branches, tests manuels croisés (chacun teste le lot d'un autre avec la check-list ci-dessous) |
+| Semaine de la présentation | `migrate:fresh --seed` sur la machine de démo, deux répétitions chronométrées                                                          |
 
 ### Check-list de recette (à dérouler avant la soutenance)
 
